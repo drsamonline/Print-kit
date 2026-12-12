@@ -1,5 +1,11 @@
 # print-kit
 
+<!-- visual:start -->
+<p align="center">
+  <img src="assets/readme/card.svg" alt="Print-kit — Offline-first, open source — no account, no telemetry." width="100%">
+</p>
+<!-- visual:end -->
+
 **Markdown to a print-ready PDF, through typst.** Zero npm dependencies. One file, one
 binary.
 
