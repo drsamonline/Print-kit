@@ -79,11 +79,21 @@ page setup); 8 render real PDFs — page counts from typst's own output, and Dev
 Gujarati, which is the claim P0-09 measured. Without typst installed the rendering cases
 are **skipped and reported**, never counted as passed.
 
-## Consumers
+## Consumers — adopted 2026-12-13, and not the way this file first said
 
-Written for `abhilekh` (books), `HMS` (reports) and `book-kit`. Adoption is the next
-step: each consumer needs `Print.render(markdown, opts)` in place of its own HTML-print
-path, and nothing else.
+This section used to claim that each consumer needs `Print.render(markdown, opts)` "in place
+of its own HTML-print path, and nothing else". All three consumers were read before any code
+was written, and **the claim was wrong in every one of them**:
+
+| Consumer | What its print path actually is | What the adoption turned out to be |
+|---|---|---|
+| `abhilekh` | `window.print()` over hand-built `.page` divs: letterhead, controlled-copy watermark, seal block, English stacked over Hindi, and `print-css.js` so `print-all.html` keeps its styles on `file://` | **Not a swap.** A markdown dialect cannot carry any of that. `tools/blocks-to-markdown.mjs` + `tools/print-pdf.mjs` add the second output: the same pack as a byte-identical PDF, no browser. 246 templates, 0 blocks lost |
+| `HMS` | A server-side, byte-deterministic ReportLab engine over 16 print-envelope types | **Not a swap** — a swap would be a regression. But that engine draws in Helvetica with no font registered, so an Indian script prints as `IIII`. `report_md.py` + `scripts/print_envelope.py` are the path that prints the script |
+| `book-kit` | **None.** It is a data library; the companion apps own their printing | `Book.markdown(book, opts)` — the missing step between the model and any PDF — plus `tools/print-book.mjs` |
+
+The general lesson, since three of three were wrong: **a kit that takes markdown is not
+adopted by a caller that holds structured data.** The caller needs a serialiser first, and
+that serialiser is the work — one per consumer, not one call.
 
 ## Licence
 

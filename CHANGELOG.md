@@ -1,5 +1,22 @@
 # Changelog
 
+## Unreleased — 2026-12-13
+
+### Changed
+- **The "Consumers" claim in the README was wrong for all three consumers** and is now
+  replaced with what each one actually needed. None of them could take `Print.render` "in
+  place of its own HTML-print path": abhilekh's print path is the product (letterhead,
+  watermark, seal, bilingual stacking), HMS already has a byte-deterministic ReportLab
+  engine, and book-kit has no print path at all. In all three the work was a serialiser from
+  that consumer's own model to markdown — one per consumer.
+
+### Adopted
+| Consumer | Commit | Evidence |
+|---|---|---|
+| abhilekh | `cb8c688` | `tools/blocks-to-markdown.mjs`, `tools/print-pdf.mjs`; 246 templates across 6 packs serialise with 0 blocks lost; `nabh-6 --all` → 50 PDFs, 1 page each, 22–29 KB |
+| HMS | `ebc8732` | `report_md.py`, `scripts/print_envelope.py`; the same Hindi invoice that ReportLab renders as `IIII III` renders here as `सोहिल मोमिन` |
+| book-kit | `a30a8e9` | `Book.markdown`, `tools/print-book.mjs`; a real A5 twice, byte-identical |
+
 ## 1.0.0 — 2026-12-12
 
 ### Added
