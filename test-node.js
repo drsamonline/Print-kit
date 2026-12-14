@@ -67,6 +67,27 @@ ok("a title appears when asked for", P.document("x", { title: "Report" }).indexO
 ok("A5 is narrower than A4", P.document("x", { size: "a5" }).indexOf("width: 148mm") !== -1);
 ok("letter is its own size", P.document("x", { size: "letter" }).indexOf("width: 215.9mm") !== -1);
 
+/* ---------- the landing page, which the 2026-11-05 sweep left this kit without
+ *
+ * Every sibling kit publishes docs/index.html (web-kit, game-kit, art-kit,
+ * audio-kit, export-kit, widgets-kit); print-kit was the one with none, so the
+ * estate page-guard reported it MISSING landing. The page is asserted here for the
+ * two things a landing page gets wrong quietly: it reaches for a CDN, and it
+ * drifts away from the API it documents.
+ */
+const docs = path.join(__dirname, "docs");
+const page = fs.existsSync(path.join(docs, "index.html"))
+  ? fs.readFileSync(path.join(docs, "index.html"), "utf8") : "";
+ok("the kit has a landing page", page.length > 2000, `${page.length} bytes`);
+ok("and a 404 beside it", fs.existsSync(path.join(docs, "404.html")));
+ok("the page is one file: no external script", !/<script[^>]+src=/i.test(page));
+ok("no external stylesheet", !/<link[^>]+rel=["']?stylesheet/i.test(page));
+ok("nothing is fetched at runtime", !/(src|href)=["']https?:\/\/[^"']*\.(js|css|woff2?|png|jpe?g|svg)/i.test(page));
+ok("it names the real entry points",
+   ["render(", "document(", "pageCount(", "check("].every(f => page.includes(f)));
+ok("it states the licence it actually ships under", page.includes("PolyForm Noncommercial"));
+ok("and says what it refuses", page.includes("refused rather than half-done"));
+
 /* ---------- the PDF, which needs typst ---------- */
 
 if (!info.ok) {
