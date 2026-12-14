@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>print-kit — markdown to a print-ready PDF, through typst</title>
+<meta name="description" content="print-kit turns markdown into a print-ready PDF with typst: A4/A5/Letter, margins, running heads, page numbers, hyphenation. Zero npm dependencies, one file, one binary.">
+<style>
+  :root{--bg:#0f1115;--card:#171a21;--ink:#e7e9ee;--mut:#9aa3b2;--line:#252a34;--acc:#22c55e}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  header,main,footer{max-width:820px;margin:0 auto;padding:24px 20px}
+  h1{margin:0 0 6px;font-size:26px;letter-spacing:-.01em}
+  h2{font-size:17px;margin:34px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  h3{font-size:14px;margin:0 0 4px}
+  p{margin:0 0 12px}
+  .mut{color:var(--mut)}
+  .lead{font-size:17px;color:#c9ced9}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin:16px 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .card p{margin:0;color:var(--mut);font-size:13px}
+  a{color:#7dd3fc}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+  code{background:#1d222b;border:1px solid var(--line);border-radius:6px;padding:1px 5px}
+  pre{background:#12151b;border:1px solid var(--line);border-radius:12px;padding:14px;overflow-x:auto;margin:0 0 14px}
+  pre code{background:none;border:0;padding:0}
+  table{width:100%;border-collapse:collapse;font-size:14px;margin:0 0 14px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mut);font-weight:600}
+  .pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--mut);margin:0 6px 6px 0}
+  footer{border-top:1px solid var(--line);color:var(--mut);font-size:13px}
+  ul{margin:0 0 14px;padding-left:20px}
+  li{margin:0 0 6px}
+</style>
+</head>
+<body>
+<header>
+  <h1>print-kit</h1>
+  <p class="lead">Markdown to a <strong>print-ready PDF</strong>, through typst. Zero npm
+  dependencies. One file, one binary.</p>
+  <p>
+    <span class="pill">offline</span>
+    <span class="pill">no account</span>
+    <span class="pill">no telemetry</span>
+    <span class="pill">deterministic bytes</span>
+  </p>
+</header>
+
+<main>
+  <h2>Why it exists</h2>
+  <p>A browser prints a <em>web page</em>: margins are whatever the page's CSS says, page
+  breaks land where the layout happens to overflow, and the same document prints
+  differently on two machines. typst lays out a <em>document</em> — A4 or A5 or Letter, a
+  gutter, running heads, page numbers, hyphenation — and the same input gives the same
+  bytes every time.</p>
+
+  <h2>Use it</h2>
+<pre><code>const Print = require("./print-kit.js");
+
+const { pdf } = Print.render("# Report\n\nSome **bold** text.\n", {
+  size: "a5", margin: "18mm", title: "Quarterly", header: "Draft",
+});
+require("fs").writeFileSync("report.pdf", pdf);
+
+Print.document(md, opts);     // the .typ source, when a repo keeps the intermediate
+Print.pageCount(md, opts);    // how many pages it comes to
+Print.check();                // { ok, bin, version }</code></pre>
+
+<pre><code>node print-kit.js report.md -o report.pdf --size a5 --title "Quarterly" --header Draft
+node print-kit.js --check
+node print-kit.js --typst report.md          # print the .typ instead of compiling</code></pre>
+
+  <h2>The binary</h2>
+  <p>typst is one static executable (about 30&nbsp;MB). Put it in <code>bin/typst</code>
+  beside the kit, or on <code>PATH</code>, or set
+  <code>PRINT_KIT_TYPST=/path/to/typst</code>. <code>node print-kit.js --check</code> says
+  which one it found, and every entry point fails with a sentence rather than a stack
+  trace when there is none.</p>
+
+  <h2>What it converts</h2>
+  <p>Headings (numbered), paragraphs, <strong>bold</strong>, <em>italic</em>,
+  <code>code</code> spans, fenced code, nested lists (ordered and unordered), blockquotes,
+  tables with a header row, horizontal rules, and links (printed as
+  <code>label (url)</code>).</p>
+  <p>Everything else is printed as text, escaped — a document that contains
+  <code>#set page(...)</code> prints those characters, it does not run them. That is the
+  failure a markdown-to-PDF converter is most likely to have and least likely to notice,
+  so it is a test.</p>
+  <p>Not supported, and refused rather than half-done: images (nothing is fetched),
+  footnotes, reference-style links, HTML passthrough.</p>
+
+  <h2>Page setup</h2>
+  <table>
+    <thead><tr><th>Option</th><th>Default</th><th>Values</th></tr></thead>
+    <tbody>
+      <tr><td><code>size</code></td><td><code>a4</code></td><td>a4, a5, a6, b5, letter, legal</td></tr>
+      <tr><td><code>margin</code></td><td><code>20mm</code></td><td>any CSS-ish length; the number is read in mm</td></tr>
+      <tr><td><code>font</code></td><td>Libertinus Serif</td><td>falls back to DejaVu Serif</td></tr>
+      <tr><td><code>size_pt</code></td><td><code>11</code></td><td>body size</td></tr>
+      <tr><td><code>title</code></td><td>—</td><td>centred above the body</td></tr>
+      <tr><td><code>header</code></td><td>—</td><td>right-aligned running head</td></tr>
+      <tr><td><code>pageNumbers</code></td><td><code>true</code></td><td><code>1 / 1</code> at the foot</td></tr>
+      <tr><td><code>numbering</code></td><td><code>1.1</code></td><td>heading numbering pattern</td></tr>
+      <tr><td><code>lang</code></td><td>—</td><td>BCP-47 tag, for hyphenation</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Verified, not claimed</h2>
+  <div class="grid">
+    <div class="card"><h3>24 cases, no binary</h3><p>The <code>.typ</code> it writes: escaping, headings, tables, lists, page setup.</p></div>
+    <div class="card"><h3>8 rendering cases</h3><p>Real PDFs, page counts read from typst's own output, plus Devanagari and Gujarati.</p></div>
+    <div class="card"><h3>Skips are reported</h3><p>Without typst installed the rendering cases are skipped and said to be skipped — never counted as passed.</p></div>
+  </div>
+
+  <h2>Where it is used</h2>
+  <p>A kit that takes markdown is not adopted by a caller that holds structured data — the
+  caller needs a serialiser first, and that serialiser is the work. Three consumers were
+  read before any code was written, and each adoption added the missing step rather than
+  swapping a print path:</p>
+  <ul>
+    <li><strong>abhilekh</strong> — the same accreditation pack as a byte-identical PDF, no browser, 246 templates.</li>
+    <li><strong>HMS</strong> — a ReportLab engine that prints an Indian script as <code>IIII</code> now has a path that prints the script.</li>
+    <li><strong>book-kit</strong> — <code>Book.markdown(book, opts)</code>, the missing step between the model and any PDF.</li>
+  </ul>
+</main>
+
+<footer>
+  <p>PolyForm Noncommercial 1.0.0 · © 2026 Dr Sohil Momin ·
+  <a href="https://github.com/drsamonline/Print-kit">source on GitHub</a></p>
+  <p>This page is one file with no network calls, no fonts fetched and no analytics.</p>
+</footer>
+</body>
+</html>
