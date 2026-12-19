@@ -71,7 +71,7 @@ there is none.
 
 ```
 node test-node.js
-32 passed, 0 failed
+24 passed, 0 failed without a typst binary (the 8 PDF cases skip); 32 passed with one
 ```
 
 24 of those need no binary (the `.typ` it writes: escaping, headings, tables, lists,
